@@ -1,3 +1,4 @@
+
 package edu.ntnu.ui;
 
 import edu.ntnu.model.Activity;
@@ -6,39 +7,43 @@ import edu.ntnu.model.Person;
 import edu.ntnu.register.ActivityRegister;
 import edu.ntnu.register.GroupRegister;
 import edu.ntnu.register.PersonRegister;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Map;
 
 /**
  * Handles user interaction and presentation of activities.
- * <p>
- * handles user interface by creating and displaying sample activities.
+ *
+ * <p>Provides a menu console interface for managing
+ * activities, persons, groups, sharing and statistics.
  */
 public class UserInterface {
+
     private ActivityRegister activityRegister;
     private PersonRegister personRegister;
     private GroupRegister groupRegister;
+    private InputHandler inputHandler;
 
     /**
-     * Initializes application resources
+     * Initializes application resources.
      */
     public void init() {
         activityRegister = new ActivityRegister();
         personRegister = new PersonRegister();
         groupRegister = new GroupRegister();
+        inputHandler = new InputHandler();
+
+        initializeSampleData();
     }
 
     /**
-     * Start method used so that the application can create and display
-     * sample activities.
+     * shows the registers with sample persons, groups and activities
+     * for demonstration and testing purposes.
      */
-    public void start() {
+    private void initializeSampleData() {
         Person sethu = new Person("Sethu");
         Person jonas = new Person("Jonas");
         Person per = new Person("Per");
         Person astrid = new Person("Astrid");
+
         Group swimmingClub = new Group("Swimming Club");
         Group fitnessClub = new Group("Fitness Club");
 
@@ -46,13 +51,16 @@ public class UserInterface {
         personRegister.addPerson(jonas);
         personRegister.addPerson(per);
         personRegister.addPerson(astrid);
+
         swimmingClub.addMember(sethu);
         swimmingClub.addMember(jonas);
-        groupRegister.addGroup(swimmingClub);
-        groupRegister.addGroup(fitnessClub);
+
         fitnessClub.addMember(per);
         fitnessClub.addMember(astrid);
         fitnessClub.addMember(sethu);
+
+        groupRegister.addGroup(swimmingClub);
+        groupRegister.addGroup(fitnessClub);
 
         Activity activity1 = new Activity(
                 sethu,
@@ -61,17 +69,22 @@ public class UserInterface {
                 "2000m freestyle"
         );
 
-        Activity activity2 = new Activity(jonas,
-                LocalDateTime.now(),
+        Activity activity2 = new Activity(
+                jonas,
+                LocalDateTime.now().minusDays(2),
                 "Running",
                 "200m run outdoor"
         );
-        Activity activity3 = new Activity(per,
-                LocalDateTime.now(),
+
+        Activity activity3 = new Activity(
+                per,
+                LocalDateTime.now().minusDays(1),
                 "Lifting",
                 "Chest and triceps workout"
         );
-        Activity activity4 = new Activity(astrid,
+
+        Activity activity4 = new Activity(
+                astrid,
                 LocalDateTime.now(),
                 "Treadmill",
                 "10km incline walk"
@@ -81,71 +94,73 @@ public class UserInterface {
         activityRegister.addActivity(activity2);
         activityRegister.addActivity(activity3);
         activityRegister.addActivity(activity4);
+
         activity1.shareWithPerson(jonas);
         activity2.shareWithGroup(fitnessClub);
         activity3.shareWithGroup(swimmingClub);
-
-        System.out.println("\n--- All registered activities ---");
-
-        for (Activity activity : activityRegister.getAllActivities()) {
-            printActivity(activity);
-        }
-
-
-        LocalDate searchDate = LocalDate.now();
-
-        System.out.println("\n--- Activities on " + searchDate + " ---");
-
-        for (Activity activity : activityRegister.findActivitiesByDate(searchDate)) {
-            printActivity(activity);
-        }
-        System.out.println("\n--- Activities registered by Sethu ---");
-
-        for (Activity activity : activityRegister.findActivitiesByLogger(sethu)) {
-            printActivity(activity);
-        }
-        System.out.println("\n--- Activities within the last 3 days ---");
-
-        for (Activity activity : activityRegister.findActivitiesByDateRange(
-                LocalDate.now().minusDays(3), LocalDate.now())) {
-            printActivity(activity);
-        }
-        System.out.println("\n--- Keyword search: Swimming ---");
-
-        for (Activity activity : activityRegister.findActivitiesByKeyword("Swimming")) {
-            printActivity(activity);
-        }
-        System.out.println("\n--- Activities shared with Jonas ---");
-
-        for (Activity activity : activityRegister.findActivitiesSharedWith(jonas)) {
-            printActivity(activity);
-        }
-        System.out.println("\n--- Activity statistics ---");
-
-        Map<Person, Integer> statistics =
-                activityRegister.getActivityCountPerPerson();
-        for (Person person : personRegister.getAllPersons()) {
-            System.out.println(person.getName() + ": "
-                    + statistics.getOrDefault(person, 0));
-        }
-
-
-        System.out.println("\n--- Removing activity ---");
-        activityRegister.removeActivity(activity1);
-
-        System.out.println("\n--- Remaining activities ---");
-
-        for (Activity activity : activityRegister.getAllActivities()) {
-            printActivity(activity);
-        }
-
-        System.out.println("Total activities: "
-                + activityRegister.getActivityCount());
     }
 
+    /**
+     * Displays the available options in the main menu.
+     */
+    private void displayMainMenu() {
+        System.out.println("""
+
+        =================================
+                ACTIVITY REGISTER
+        =================================
+        1. Register activity
+        2. Display all activities
+        3. Search activities
+        4. Remove activity
+        5. Manage persons
+        6. Manage groups
+        7. Manage activity sharing
+        8. Display statistics
+        9. Edit activity
+        0. Exit
+        =================================
+        """);
+    }
 
     /**
-     * Displays the information of an activity
+     * Starts the interactive application menu.
+     */
+    public void start() {
+        boolean running = true;
+
+        while (running) {
+            displayMainMenu();
+
+            int choice = inputHandler.readInt("Enter your choice: ", 0, 9);
+
+            switch (choice) {
+                case 0 -> running = false;
+                case 2 -> displayAllActivities();
+                default -> System.out.println("Not implemented yet.");
+            }
+        }
+
+        System.out.println("Goodbye!");
+    }
+
+    /**
+     * Displays all registered activities in chronological order.
+     * Displays a message if the register is empty.
+     */
+    private void displayAllActivities() {
+        if (activityRegister.getActivityCount() == 0) {
+            System.out.println("No activities registered.");
+            return;
+        }
+
+        for (Activity activity : activityRegister.getAllActivities()) {
+            printActivity(activity);
+        }
+    }
+
+    /**
+     * Displays the information of an activity.
      *
      * @param activity the activity to display
      */
@@ -154,8 +169,10 @@ public class UserInterface {
         System.out.println("Title: " + activity.getTitle());
         System.out.println("Description: " + activity.getDescription());
         System.out.println("Registration Time: " + activity.getRegistrationTime());
+
         System.out.println("Visibility: "
                 + (activity.isPrivate() ? "Private" : "Shared"));
+
         for (Person person : activity.getSharedPersons()) {
             System.out.println("Shared with person: " + person.getName());
         }
@@ -163,8 +180,7 @@ public class UserInterface {
         for (Group group : activity.getSharedGroups()) {
             System.out.println("Shared with group: " + group.getName());
         }
+
         System.out.println("-------------------------------");
     }
-
-
 }
