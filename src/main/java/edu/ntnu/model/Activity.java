@@ -1,7 +1,9 @@
 package edu.ntnu.model;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Represents an activity registered in the activity register.
@@ -21,6 +23,8 @@ public class Activity {
     private String title;
     private String description;
     private final LocalDateTime registrationTime;
+    private final Set<Person> sharedPersons;
+    private final Set<Group> sharedGroups;
     /**
      * Updates the description of the activity.
      *
@@ -89,11 +93,12 @@ public class Activity {
         this.logger = Objects.requireNonNull(logger, "Logger cannot be null");
         validateText(title, "Title");
         validateText(description, "Description");
-        Objects.requireNonNull(registrationTime, "Registration time cannot be null");
         this.registrationTime = Objects.requireNonNull(
                 registrationTime, "Registration time cannot be null");
         this.title = title;
         this.description = description;
+        this.sharedPersons = new HashSet<>();
+        this.sharedGroups = new HashSet<>();
     }
     /**
      * Validates that a text value is neither null nor blank.
@@ -106,6 +111,77 @@ public class Activity {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " cannot be null or blank");
         }
+    }
+    /**
+     * Shares the activity directly with a person.
+     *
+     * @param person the person to share the activity with
+     * @return true if sharing was added, or false if already shared
+     * @throws NullPointerException if the person is null
+     * @throws IllegalArgumentException if the person is the logger
+     */
+    public boolean shareWithPerson(Person person) {
+        Objects.requireNonNull(person, "Person cannot be null");
+        if (person.equals(logger)) {
+            throw new IllegalArgumentException("Cannot share activity with its own logger");
+        }
+        return sharedPersons.add(person);
+    }
+    /**
+     * Shares the activity with a group.
+     *
+     * @param group the group to share the activity with
+     * @return true if sharing was added, or false if already shared
+     * @throws NullPointerException if the group is null
+     */
+
+    public boolean shareWithGroup(Group group) {
+        Objects.requireNonNull(group, "Group cannot be null");
+        return sharedGroups.add(group);
+    }
+    /**
+     * Checks whether the activity has no sharing recipients.
+     *
+     * @return true if the activity is private, otherwise false
+     */
+    public boolean isPrivate() {
+        return sharedPersons.isEmpty() && sharedGroups.isEmpty();
+    }
+    /**
+     * Checks whether the activity is shared with a person directly
+     * or through membership in a shared group.
+     *
+     * @param person the person to check
+     * @return true if the activity is shared with the person
+     * @throws NullPointerException if the person is null
+     */
+    public boolean isSharedWith(Person person){
+        Objects.requireNonNull(person, "Person cannot be null");
+        if (sharedPersons.contains(person)) {
+            return true;
+        }
+        for (Group group : sharedGroups) {
+            if (group.hasMember(person)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    /**
+     * Returns a copy of the persons directly sharing the activity.
+     *
+     * @return a set of direct sharing recipients
+     */
+    public Set<Person> getSharedPersons() {
+        return new HashSet<>(sharedPersons);
+    }
+    /**
+     * Returns a copy of the groups with which the activity is shared.
+     *
+     * @return a set of shared groups
+     */
+    public Set<Group> getSharedGroups() {
+        return new HashSet<>(sharedGroups);
     }
 
 }
