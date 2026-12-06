@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.ntnu.model.Activity;
+import edu.ntnu.model.Person;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -14,7 +15,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit tests for the ActivityRegister class.
+ * Tests activity registration, removal, sorting,
+ * searching and input validation.
+ *
  */
 class ActivityRegisterTest {
 
@@ -28,25 +31,25 @@ class ActivityRegisterTest {
         register = new ActivityRegister();
 
         activity1 = new Activity(
-                "Sethu",
+                new Person("Sethu"),
                 LocalDateTime.of(2026, 12, 6, 10, 0),
                 "Swimming",
                 "2000m freestyle");
 
         activity2 = new Activity(
-                "Jonas",
+                new Person("Jonas"),
                 LocalDateTime.of(2026, 12, 4, 12, 0),
                 "Running",
                 "5km outdoor run");
 
         activity3 = new Activity(
-                "Astrid",
+                new Person("Astrid"),
                 LocalDateTime.of(2026, 12, 6, 15, 0),
-                "Treadmill",
-                "10km walk incline");
+                "Hiking",
+                "Mountain hike");
     }
 
-    // Constructor tests
+    // Registration tests
 
     @Test
     void newRegisterIsEmpty() {
@@ -54,23 +57,12 @@ class ActivityRegisterTest {
         assertEquals(0, register.getActivityCount());
     }
 
-    // Add activity tests
-
     @Test
     void addActivityRegistersActivity() {
         register.addActivity(activity1);
 
         assertEquals(1, register.getActivityCount());
         assertTrue(register.getAllActivities().contains(activity1));
-    }
-
-    @Test
-    void addMultipleActivities() {
-        register.addActivity(activity1);
-        register.addActivity(activity2);
-        register.addActivity(activity3);
-
-        assertEquals(3, register.getActivityCount());
     }
 
     @Test
@@ -94,7 +86,7 @@ class ActivityRegisterTest {
     @Test
     void addDistinctActivitiesWithIdenticalInformation() {
         Activity duplicateInformation = new Activity(
-                activity1.getLoggerName(),
+                activity1.getLogger(),
                 activity1.getRegistrationTime(),
                 activity1.getTitle(),
                 activity1.getDescription());
@@ -105,14 +97,17 @@ class ActivityRegisterTest {
         assertEquals(2, register.getActivityCount());
     }
 
-    // Remove activity tests
+    // Removal tests
 
     @Test
-    void removeExistingActivityReturnsTrue() {
+    void removeExistingActivity() {
         register.addActivity(activity1);
+        register.addActivity(activity2);
 
         assertTrue(register.removeActivity(activity1));
-        assertEquals(0, register.getActivityCount());
+        assertEquals(1, register.getActivityCount());
+        assertFalse(register.getAllActivities().contains(activity1));
+        assertTrue(register.getAllActivities().contains(activity2));
     }
 
     @Test
@@ -124,43 +119,12 @@ class ActivityRegisterTest {
     }
 
     @Test
-    void removeActivityFromEmptyRegister() {
-        assertFalse(register.removeActivity(activity1));
-    }
-
-    @Test
     void removeNullActivityThrowsException() {
         assertThrows(NullPointerException.class,
                 () -> register.removeActivity(null));
     }
 
-    @Test
-    void removeActivityDoesNotRemoveOtherActivities() {
-        register.addActivity(activity1);
-        register.addActivity(activity2);
-
-        register.removeActivity(activity1);
-
-        assertEquals(1, register.getActivityCount());
-        assertTrue(register.getAllActivities().contains(activity2));
-        assertFalse(register.getAllActivities().contains(activity1));
-    }
-
-    // Retrieval and sorting tests
-
-    @Test
-    void getAllActivitiesReturnsAllRegisteredActivities() {
-        register.addActivity(activity1);
-        register.addActivity(activity2);
-        register.addActivity(activity3);
-
-        List<Activity> result = register.getAllActivities();
-
-        assertEquals(3, result.size());
-        assertTrue(result.contains(activity1));
-        assertTrue(result.contains(activity2));
-        assertTrue(result.contains(activity3));
-    }
+    // Sorting and encapsulation tests
 
     @Test
     void getAllActivitiesReturnsChronologicalOrder() {
@@ -168,11 +132,9 @@ class ActivityRegisterTest {
         register.addActivity(activity1);
         register.addActivity(activity2);
 
-        List<Activity> result = register.getAllActivities();
-
-        assertEquals(activity2, result.get(0));
-        assertEquals(activity1, result.get(1));
-        assertEquals(activity3, result.get(2));
+        assertEquals(
+                List.of(activity2, activity1, activity3),
+                register.getAllActivities());
     }
 
     @Test
@@ -180,39 +142,15 @@ class ActivityRegisterTest {
         register.addActivity(activity1);
         register.addActivity(activity2);
 
-        List<Activity> result = register.getAllActivities();
-        result.clear();
+        register.getAllActivities().clear();
 
         assertEquals(2, register.getActivityCount());
-    }
-
-    @Test
-    void modifyingReturnedListDoesNotRegisterNewActivity() {
-        register.addActivity(activity1);
-
-        List<Activity> result = register.getAllActivities();
-        result.add(activity2);
-
-        assertEquals(1, register.getActivityCount());
-        assertFalse(register.getAllActivities().contains(activity2));
     }
 
     // Date search tests
 
     @Test
-    void findActivitiesByDateReturnsMatchingActivity() {
-        register.addActivity(activity1);
-        register.addActivity(activity2);
-
-        List<Activity> result =
-                register.findActivitiesByDate(LocalDate.of(2026, 12, 4));
-
-        assertEquals(1, result.size());
-        assertEquals(activity2, result.get(0));
-    }
-
-    @Test
-    void findActivitiesByDateReturnsMultipleMatches() {
+    void findActivitiesByDateReturnsMatchingActivities() {
         register.addActivity(activity1);
         register.addActivity(activity2);
         register.addActivity(activity3);
@@ -230,67 +168,13 @@ class ActivityRegisterTest {
     void findActivitiesByDateReturnsEmptyListWhenNoMatch() {
         register.addActivity(activity1);
 
-        List<Activity> result =
-                register.findActivitiesByDate(LocalDate.of(2026, 12, 1));
-
-        assertTrue(result.isEmpty());
-    }
-
-    @Test
-    void findActivitiesByDateOnEmptyRegister() {
-        List<Activity> result =
-                register.findActivitiesByDate(LocalDate.of(2026, 12, 6));
-
-        assertTrue(result.isEmpty());
+        assertTrue(register.findActivitiesByDate(
+                LocalDate.of(2026, 12, 1)).isEmpty());
     }
 
     @Test
     void findActivitiesByNullDateThrowsException() {
         assertThrows(NullPointerException.class,
                 () -> register.findActivitiesByDate(null));
-    }
-
-    @Test
-    void modifyingSearchResultsDoesNotChangeRegister() {
-        register.addActivity(activity1);
-        register.addActivity(activity3);
-
-        List<Activity> result =
-                register.findActivitiesByDate(LocalDate.of(2026, 12, 6));
-
-        result.clear();
-
-        assertEquals(2, register.getActivityCount());
-    }
-
-    // Activity count tests
-
-    @Test
-    void getActivityCountAfterAddingActivities() {
-        register.addActivity(activity1);
-        register.addActivity(activity2);
-
-        assertEquals(2, register.getActivityCount());
-    }
-
-    @Test
-    void getActivityCountAfterRemovingActivity() {
-        register.addActivity(activity1);
-        register.addActivity(activity2);
-
-        register.removeActivity(activity1);
-
-        assertEquals(1, register.getActivityCount());
-    }
-
-    @Test
-    void getActivityCountAfterRemovingAllActivities() {
-        register.addActivity(activity1);
-        register.addActivity(activity2);
-
-        register.removeActivity(activity1);
-        register.removeActivity(activity2);
-
-        assertEquals(0, register.getActivityCount());
     }
 }

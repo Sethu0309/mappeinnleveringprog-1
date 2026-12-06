@@ -1,25 +1,23 @@
 package edu.ntnu.model;
 
-import java.util.Objects;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * Represents an activity registered in the activity register.
  *
- * <p>The activity contains the name of the person who registered it as well as a
- * title, description and the registration date and time for the activity.
- * A String is used to store  information while LocalDateTime
- * is used to represent both the registration date and time
+ * <p>A Person object represents the person who registered the activity.
+ * Strings store the title and description, while LocalDateTime
+ * represents the registration date and time.
  *
- * <p>The logger name and registration time are non changeable after their
- * creation. The title and description however can be modified to allow
- * corrections to the activity information.
+ * <p>The logger and registration time cannot be changed after creation.
+ * The title and description can be modified to allow corrections.
  *
- * <p>Invalid text values are handled and rejected using IllegalArgumentException,
- * a null registration time results in a NullPointerException.
+ * <p>Invalid text values are rejected using IllegalArgumentException.
+ * A null logger or registration time results in a NullPointerException.
  */
 public class Activity {
-    private final String loggerName;
+    private final Person logger;
     private String title;
     private String description;
     private final LocalDateTime registrationTime;
@@ -68,32 +66,32 @@ public class Activity {
         return title;
     }
     /**
-     * Returns the name of the person who registered the activity.
+     * Returns the person who registered the activity.
      *
-     * @return the logger name
+     * @return the person who registered the activity
      */
-    public String getLoggerName() {
-        return loggerName;
+    public Person getLogger() {
+        return logger;
     }
 
     /**
      * Creates a new activity with the specified information.
      *
-     * @param loggerName the name of the person registering the activity
+     * @param logger the person registering the activity
      * @param registrationTime the date and time of registration
      * @param title the title of the activity
      * @param description the description of the activity
      * @throws IllegalArgumentException if any text parameter is null or blank
-     * @throws NullPointerException if the registration time is null
+     * @throws NullPointerException if the logger or registration time is null
      */
-
-    public Activity(String loggerName, LocalDateTime registrationTime, String title, String description) {
-        validateText(loggerName, "Logger name");
+    public Activity(Person logger, LocalDateTime registrationTime,
+                    String title, String description) {
+        this.logger = Objects.requireNonNull(logger, "Logger cannot be null");
         validateText(title, "Title");
         validateText(description, "Description");
         Objects.requireNonNull(registrationTime, "Registration time cannot be null");
-        this.loggerName = loggerName;
-        this.registrationTime = registrationTime;
+        this.registrationTime = Objects.requireNonNull(
+                registrationTime, "Registration time cannot be null");
         this.title = title;
         this.description = description;
     }

@@ -3,6 +3,8 @@ import edu.ntnu.model.Activity;
 import edu.ntnu.register.ActivityRegister;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import edu.ntnu.model.Person;
+import edu.ntnu.register.PersonRegister;
 /**
  * Handles user interaction and presentation of activities.
  *
@@ -10,37 +12,46 @@ import java.time.LocalDateTime;
  */
 public class UserInterface {
     private ActivityRegister activityRegister;
+    private PersonRegister personRegister;
     /**
      * Initializes application resources
      */
     public void init() {
         activityRegister = new ActivityRegister();
+        personRegister = new PersonRegister();
     }
     /**
      * Start method used so that the application can create and display
      * sample activities.
      */
     public void start() {
+        Person sethu = new Person("Sethu");
+        Person jonas = new Person("Jonas");
+        Person per = new Person("Per");
+        Person astrid = new Person("Astrid");
+
+        personRegister.addPerson(sethu);
+        personRegister.addPerson(jonas);
+        personRegister.addPerson(per);
+        personRegister.addPerson(astrid);
         Activity activity1 = new Activity(
-                "Sethu",
+                sethu,
                 LocalDateTime.now(),
                 "Swimming",
                 "2000m freestyle"
         );
-        Activity activity2 = new Activity(
-                "Jonas",
+
+        Activity activity2 = new Activity(jonas,
                 LocalDateTime.now(),
                 "Running",
                 "200m run outdoor"
         );
-        Activity activity3 = new Activity(
-                "Per",
+        Activity activity3 = new Activity(per,
                 LocalDateTime.now(),
                 "Lifting",
                 "Chest and triceps workout"
         );
-        Activity activity4 = new Activity(
-                "Astrid",
+        Activity activity4 = new Activity(astrid,
                 LocalDateTime.now(),
                 "Treadmill",
                 "10km incline walk"
@@ -86,7 +97,7 @@ public class UserInterface {
      * @param activity the activity to display
      */
     private void printActivity(Activity activity) {
-        System.out.println("Logger: " + activity.getLoggerName());
+        System.out.println("Logger: " + activity.getLogger().getName());
         System.out.println("Title: " + activity.getTitle());
         System.out.println("Description: " + activity.getDescription());
         System.out.println("Registration Time: " + activity.getRegistrationTime());

@@ -2,52 +2,39 @@
 package edu.ntnu.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
+/**
+ * Tests activity creation as well as modification and input validation.
+ *
+ */
 class ActivityTest {
 
     private Activity activity;
+    private Person logger;
     private LocalDateTime registrationTime;
 
     @BeforeEach
     void setUp() {
+        logger = new Person("Sethu");
         registrationTime = LocalDateTime.of(2026, 12, 6, 19, 0);
+
         activity = new Activity(
-                "Sethu", registrationTime, "Swimming", "2000m freestyle");
+                logger, registrationTime, "Swimming", "2000m freestyle");
     }
 
     // Positive tests
 
     @Test
     void constructorStoresCorrectValues() {
-        assertEquals("Sethu", activity.getLoggerName());
+        assertSame(logger, activity.getLogger());
         assertEquals("Swimming", activity.getTitle());
         assertEquals("2000m freestyle", activity.getDescription());
-        assertEquals(registrationTime, activity.getRegistrationTime());
-    }
-
-    @Test
-    void getLoggerNameReturnsCorrectName() {
-        assertEquals("Sethu", activity.getLoggerName());
-    }
-
-    @Test
-    void getTitleReturnsCorrectTitle() {
-        assertEquals("Swimming", activity.getTitle());
-    }
-
-    @Test
-    void getDescriptionReturnsCorrectDescription() {
-        assertEquals("2000m freestyle", activity.getDescription());
-    }
-
-    @Test
-    void getRegistrationTimeReturnsCorrectTime() {
         assertEquals(registrationTime, activity.getRegistrationTime());
     }
 
@@ -63,117 +50,79 @@ class ActivityTest {
         assertEquals("3000m freestyle", activity.getDescription());
     }
 
-    // Negative constr tests
+    // Negative constructor tests
 
     @Test
-    void constructorRejectsNullLoggerName() {
-        assertThrows(IllegalArgumentException.class,
+    void constructorRejectsNullLogger() {
+        assertThrows(NullPointerException.class,
                 () -> new Activity(null, registrationTime,
                         "Swimming", "2000m freestyle"));
     }
 
     @Test
-    void constructorRejectsEmptyLoggerName() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Activity("", registrationTime,
+    void constructorRejectsNullRegistrationTime() {
+        assertThrows(NullPointerException.class,
+                () -> new Activity(logger, null,
                         "Swimming", "2000m freestyle"));
     }
 
     @Test
-    void constructorRejectsBlankLoggerName() {
+    void constructorRejectsInvalidTitle() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Activity("   ", registrationTime,
-                        "Swimming", "2000m freestyle"));
-    }
-
-    @Test
-    void constructorRejectsNullTitle() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Activity("Sethu", registrationTime,
+                () -> new Activity(logger, registrationTime,
                         null, "2000m freestyle"));
-    }
 
-    @Test
-    void constructorRejectsEmptyTitle() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Activity("Sethu", registrationTime,
+                () -> new Activity(logger, registrationTime,
                         "", "2000m freestyle"));
-    }
 
-    @Test
-    void constructorRejectsBlankTitle() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Activity("Sethu", registrationTime,
+                () -> new Activity(logger, registrationTime,
                         "   ", "2000m freestyle"));
     }
 
     @Test
-    void constructorRejectsNullDescription() {
+    void constructorRejectsInvalidDescription() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Activity("Sethu", registrationTime,
+                () -> new Activity(logger, registrationTime,
                         "Swimming", null));
-    }
 
-    @Test
-    void constructorRejectsEmptyDescription() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Activity("Sethu", registrationTime,
+                () -> new Activity(logger, registrationTime,
                         "Swimming", ""));
-    }
 
-    @Test
-    void constructorRejectsBlankDescription() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Activity("Sethu", registrationTime,
+                () -> new Activity(logger, registrationTime,
                         "Swimming", "   "));
-    }
-
-    @Test
-    void constructorRejectsNullRegistrationTime() {
-        assertThrows(NullPointerException.class,
-                () -> new Activity("Sethu", null,
-                        "Swimming", "2000m freestyle"));
     }
 
     // Negative setter tests
 
     @Test
-    void setTitleRejectsNull() {
+    void setTitleRejectsInvalidValues() {
         assertThrows(IllegalArgumentException.class,
                 () -> activity.setTitle(null));
-    }
 
-    @Test
-    void setTitleRejectsEmptyValue() {
         assertThrows(IllegalArgumentException.class,
                 () -> activity.setTitle(""));
-    }
 
-    @Test
-    void setTitleRejectsBlankValue() {
         assertThrows(IllegalArgumentException.class,
                 () -> activity.setTitle("   "));
     }
 
     @Test
-    void setDescriptionRejectsNull() {
+    void setDescriptionRejectsInvalidValues() {
         assertThrows(IllegalArgumentException.class,
                 () -> activity.setDescription(null));
-    }
 
-    @Test
-    void setDescriptionRejectsEmptyValue() {
         assertThrows(IllegalArgumentException.class,
                 () -> activity.setDescription(""));
-    }
 
-    @Test
-    void setDescriptionRejectsBlankValue() {
         assertThrows(IllegalArgumentException.class,
                 () -> activity.setDescription("   "));
     }
 
-    // Object state  tests
+    // Object state tests
 
     @Test
     void titleRemainsUnchangedAfterInvalidUpdate() {
@@ -189,5 +138,14 @@ class ActivityTest {
                 () -> activity.setDescription(""));
 
         assertEquals("2000m freestyle", activity.getDescription());
+    }
+
+    @Test
+    void loggerAndRegistrationTimeRemainUnchanged() {
+        activity.setTitle("Running");
+        activity.setDescription("5km outdoor run");
+
+        assertSame(logger, activity.getLogger());
+        assertEquals(registrationTime, activity.getRegistrationTime());
     }
 }
