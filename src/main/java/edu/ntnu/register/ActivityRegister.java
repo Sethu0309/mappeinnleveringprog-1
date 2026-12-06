@@ -15,6 +15,9 @@ public class ActivityRegister {
 
     public void addActivity(Activity activity) {
         Objects.requireNonNull(activity, "Activity cannot be null");
+        if (activities.contains(activity)) {
+            throw new IllegalArgumentException("Activity is already registered");
+        }
         activities.add(activity);
     }
     public boolean removeActivity(Activity activity) {
