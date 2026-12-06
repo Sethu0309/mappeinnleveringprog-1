@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Manages a collection of registered activities.
@@ -183,6 +185,21 @@ public class ActivityRegister {
             }
         }
         return matchingActivities;
+    }
+    /**
+     * Calculates the number of activities registered by each logger.
+     *
+     * @return a map containing loggers and their activity counts
+     */
+    public Map<Person, Integer> getActivityCountPerPerson(){
+        Map<Person, Integer> activityCounts = new HashMap<>();
+        for (Activity activity : activities) {
+            Person logger = activity.getLogger();
+
+            activityCounts.put(logger,
+                    activityCounts.getOrDefault(logger, 0) + 1);
+        }
+        return activityCounts;
     }
 
 }
