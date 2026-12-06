@@ -1,5 +1,7 @@
 package edu.ntnu.ui;
 import edu.ntnu.model.Activity;
+import edu.ntnu.register.ActivityRegister;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 /**
  * Handles user interaction and presentation of activities.
@@ -7,16 +9,18 @@ import java.time.LocalDateTime;
  * handles user interface by creating and displaying sample activities.
  */
 public class UserInterface {
+    private ActivityRegister activityRegister;
     /**
      * Initializes application resources
      */
-    public void init(){
-/**
- * Start method used so that the application can create and display
- * sample activities.
- */
+    public void init() {
+        activityRegister = new ActivityRegister();
     }
-    public void start(){
+    /**
+     * Start method used so that the application can create and display
+     * sample activities.
+     */
+    public void start() {
         Activity activity1 = new Activity(
                 "Sethu",
                 LocalDateTime.now(),
@@ -41,11 +45,41 @@ public class UserInterface {
                 "Treadmill",
                 "10km incline walk"
         );
-        printActivity(activity1);
-        printActivity(activity2);
-        printActivity(activity3);
-        printActivity(activity4);
+
+        activityRegister.addActivity(activity1);
+        activityRegister.addActivity(activity2);
+        activityRegister.addActivity(activity3);
+        activityRegister.addActivity(activity4);
+
+        System.out.println("\n--- All registered activities ---");
+
+        for (Activity activity : activityRegister.getAllActivities()) {
+            printActivity(activity);
+        }
+
+
+        LocalDate searchDate =  LocalDate.now();
+
+        System.out.println("\n--- Activities on " + searchDate + " ---");
+
+        for (Activity activity : activityRegister.findActivitiesByDate(searchDate)) {
+            printActivity(activity);
+        }
+
+        System.out.println("\n--- Removing activity ---");
+        activityRegister.removeActivity(activity1);
+
+        System.out.println("\n--- Remaining activities ---");
+
+        for (Activity activity : activityRegister.getAllActivities()) {
+            printActivity(activity);
+        }
+
+        System.out.println("Total activities: "
+                + activityRegister.getActivityCount());
     }
+
+
     /**
      * Displays the information of an activity
      *
