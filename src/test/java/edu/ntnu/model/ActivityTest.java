@@ -4,6 +4,8 @@ package edu.ntnu.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -147,5 +149,93 @@ class ActivityTest {
 
         assertSame(logger, activity.getLogger());
         assertEquals(registrationTime, activity.getRegistrationTime());
+    }
+    // Sharing and privacy tests
+
+    @Test
+    void activityIsPrivateByDefault() {
+        assertTrue(activity.isPrivate());
+        assertTrue(activity.getSharedPersons().isEmpty());
+        assertTrue(activity.getSharedGroups().isEmpty());
+    }
+
+    @Test
+    void shareActivityWithPerson() {
+        Person recipient = new Person("Jonas");
+
+        assertTrue(activity.shareWithPerson(recipient));
+        assertTrue(activity.isSharedWith(recipient));
+        assertFalse(activity.isPrivate());
+        assertFalse(activity.isSharedWith(new Person("Per")));
+    }
+
+    @Test
+    void shareActivityWithGroup() {
+        Group group = new Group("Swimming Club");
+        Person recipient = new Person("Jonas");
+
+        group.addMember(recipient);
+        activity.shareWithGroup(group);
+
+        assertTrue(activity.isSharedWith(recipient));
+        assertFalse(activity.isPrivate());
+    }
+
+    @Test
+    void duplicateSharingIsRejected() {
+        Person recipient = new Person("Jonas");
+        Group group = new Group("Swimming Club");
+
+        assertTrue(activity.shareWithPerson(recipient));
+        assertFalse(activity.shareWithPerson(recipient));
+
+        assertTrue(activity.shareWithGroup(group));
+        assertFalse(activity.shareWithGroup(group));
+    }
+
+    @Test
+    void sharingReflectsCurrentGroupMembership() {
+        Group group = new Group("Swimming Club");
+        Person recipient = new Person("Jonas");
+
+        activity.shareWithGroup(group);
+
+        assertFalse(activity.isSharedWith(recipient));
+
+        group.addMember(recipient);
+        assertTrue(activity.isSharedWith(recipient));
+
+        group.removeMember(recipient);
+        assertFalse(activity.isSharedWith(recipient));
+    }
+
+    @Test
+    void sharingRejectsNullArguments() {
+        assertThrows(NullPointerException.class,
+                () -> activity.shareWithPerson(null));
+
+        assertThrows(NullPointerException.class,
+                () -> activity.shareWithGroup(null));
+
+        assertThrows(NullPointerException.class,
+                () -> activity.isSharedWith(null));
+
+        assertTrue(activity.isPrivate());
+    }
+
+    @Test
+    void sharingCollectionsAreProtected() {
+        Person recipient = new Person("Jonas");
+        Group group = new Group("Swimming Club");
+
+        activity.shareWithPerson(recipient);
+        activity.shareWithGroup(group);
+
+        activity.getSharedPersons().clear();
+        activity.getSharedGroups().clear();
+
+        assertTrue(activity.isSharedWith(recipient));
+        assertEquals(1, activity.getSharedGroups().size());
+        assertFalse(activity.isPrivate());
     }
 }

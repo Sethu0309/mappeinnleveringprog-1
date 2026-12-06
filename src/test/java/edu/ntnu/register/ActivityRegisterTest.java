@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.ntnu.model.Activity;
 import edu.ntnu.model.Person;
+import edu.ntnu.model.Group;
+import java.util.Map;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -177,4 +179,142 @@ class ActivityRegisterTest {
         assertThrows(NullPointerException.class,
                 () -> register.findActivitiesByDate(null));
     }
+
+    // Advanced searching and statistics tests
+
+    @Test
+    void findActivitiesWithinDateRange() {
+        register.addActivity(activity3);
+        register.addActivity(activity1);
+        register.addActivity(activity2);
+
+        List<Activity> result = register.findActivitiesByDateRange(
+                LocalDate.of(2026, 12, 4),
+                LocalDate.of(2026, 12, 6));
+
+        assertEquals(List.of(activity2, activity1, activity3), result);
+    }
+
+    @Test
+    void dateRangeExcludesActivitiesOutsideRange() {
+        register.addActivity(activity1);
+        register.addActivity(activity2);
+        register.addActivity(activity3);
+
+        List<Activity> result = register.findActivitiesByDateRange(
+                LocalDate.of(2026, 12, 5),
+                LocalDate.of(2026, 12, 6));
+
+        assertEquals(List.of(activity1, activity3), result);
+    }
+
+    @Test
+    void invalidDateRangeThrowsException() {
+        LocalDate date = LocalDate.of(2026, 12, 6);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> register.findActivitiesByDateRange(
+                        date, date.minusDays(1)));
+
+        assertThrows(NullPointerException.class,
+                () -> register.findActivitiesByDateRange(null, date));
+
+        assertThrows(NullPointerException.class,
+                () -> register.findActivitiesByDateRange(date, null));
+    }
+
+    @Test
+    void findActivitiesByLogger() {
+        register.addActivity(activity1);
+        register.addActivity(activity2);
+        register.addActivity(activity3);
+
+        assertEquals(List.of(activity1),
+                register.findActivitiesByLogger(activity1.getLogger()));
+
+        assertTrue(register.findActivitiesByLogger(
+                new Person("Unknown")).isEmpty());
+
+        assertThrows(NullPointerException.class,
+                () -> register.findActivitiesByLogger(null));
+    }
+
+    @Test
+    void findActivitiesByKeyword() {
+        register.addActivity(activity1);
+        register.addActivity(activity2);
+        register.addActivity(activity3);
+
+        assertEquals(List.of(activity1),
+                register.findActivitiesByKeyword("Swimming"));
+
+        assertEquals(List.of(activity1),
+                register.findActivitiesByKeyword("freestyle"));
+
+        assertTrue(register.findActivitiesByKeyword("Football").isEmpty());
+    }
+
+    @Test
+    void invalidKeywordThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> register.findActivitiesByKeyword(null));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> register.findActivitiesByKeyword(""));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> register.findActivitiesByKeyword("   "));
+    }
+
+    @Test
+    void findActivitiesSharedWithPerson() {
+        Person recipient = new Person("Per");
+        Group group = new Group("Swimming Club");
+
+        group.addMember(recipient);
+
+        activity1.shareWithPerson(recipient);
+        activity2.shareWithGroup(group);
+
+        register.addActivity(activity1);
+        register.addActivity(activity2);
+        register.addActivity(activity3);
+
+        assertEquals(List.of(activity2, activity1),
+                register.findActivitiesSharedWith(recipient));
+
+        assertThrows(NullPointerException.class,
+                () -> register.findActivitiesSharedWith(null));
+    }
+
+    @Test
+    void activityStatisticsCountActivitiesPerPerson() {
+        Person logger = activity1.getLogger();
+
+        Activity extraActivity = new Activity(
+                logger,
+                LocalDateTime.of(2026, 12, 7, 12, 0),
+                "Running",
+                "10km outdoor run");
+
+        register.addActivity(activity1);
+        register.addActivity(activity2);
+        register.addActivity(extraActivity);
+
+        Map<Person, Integer> counts =
+                register.getActivityCountPerPerson();
+
+        assertEquals(2, counts.get(logger));
+        assertEquals(1, counts.get(activity2.getLogger()));
+        assertEquals(2, counts.size());
+    }
+
+    @Test
+    void statisticsReflectActivityRemoval() {
+        register.addActivity(activity1);
+        register.removeActivity(activity1);
+
+        assertTrue(register.getActivityCountPerPerson().isEmpty());
+    }
+
 }
