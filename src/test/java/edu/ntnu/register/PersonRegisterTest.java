@@ -47,8 +47,10 @@ class PersonRegisterTest {
   void duplicatePersonThrowsException() {
     register.addPerson(person);
 
+    Person duplicatePerson = new Person("Sethu");
+
     assertThrows(IllegalArgumentException.class,
-        () -> register.addPerson(new Person("sethu")));
+        () -> register.addPerson(duplicatePerson));
 
     assertEquals(1, register.getPersonCount());
   }

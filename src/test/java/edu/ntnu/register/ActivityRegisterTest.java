@@ -210,9 +210,10 @@ class ActivityRegisterTest {
   void invalidDateRangeThrowsException() {
     LocalDate date = LocalDate.of(2026, 12, 6);
 
+    LocalDate earlierDate = date.minusDays(1);
+
     assertThrows(IllegalArgumentException.class,
-        () -> register.findActivitiesByDateRange(
-            date, date.minusDays(1)));
+        () -> register.findActivitiesByDateRange(date, earlierDate));
 
     assertThrows(NullPointerException.class,
         () -> register.findActivitiesByDateRange(null, date));

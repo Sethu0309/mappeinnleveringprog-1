@@ -38,6 +38,7 @@ public class SelectionHandler {
     this.groupRegister = groupRegister;
     this.inputHandler = inputHandler;
   }
+  private static final String CANCEL_OPTION = "0. Cancel";
 
   /**
    * Allows the user to select a registered person.
@@ -53,7 +54,7 @@ public class SelectionHandler {
     for (int i = 0; i < persons.size(); i++) {
       System.out.println((i + 1) + ". " + persons.get(i).getName());
     }
-    System.out.println("0. Cancel");
+    System.out.println(CANCEL_OPTION);
 
     int choice = inputHandler.readInt(
         "Select person: ", 0, persons.size());
@@ -62,6 +63,7 @@ public class SelectionHandler {
     }
     return persons.get(choice - 1);
   }
+
 
   /**
    * Allows the user to select a registered group.
@@ -78,7 +80,7 @@ public class SelectionHandler {
     for (int i = 0; i < groups.size(); i++) {
       System.out.println((i + 1) + ". " + groups.get(i).getName());
     }
-    System.out.println("0. Cancel");
+    System.out.println(CANCEL_OPTION);
 
     int choice = inputHandler.readInt(
         "Select group: ", 0, groups.size());
@@ -109,7 +111,7 @@ public class SelectionHandler {
           + activity.getLogger().getName() + " - "
           + activity.getRegistrationTime());
     }
-    System.out.println("0. Cancel");
+    System.out.println(CANCEL_OPTION);
 
     int choice = inputHandler.readInt(
         "Select activity: ", 0, activities.size());

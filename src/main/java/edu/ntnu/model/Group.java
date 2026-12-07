@@ -38,6 +38,9 @@ public class Group {
   public String getName() {
     return name;
   }
+  private static final String NULL_PERSON_MESSAGE =
+      "Person cannot be null";
+
 
   /**
    * Adds a person to the group.
@@ -47,7 +50,7 @@ public class Group {
    * @throws NullPointerException if the person is null
    */
   public boolean addMember(Person person) {
-    Objects.requireNonNull(person, "Person cannot be null");
+    Objects.requireNonNull(person, NULL_PERSON_MESSAGE);
     return members.add(person);
   }
 
@@ -59,7 +62,7 @@ public class Group {
    * @throws NullPointerException if the person is null
    */
   public boolean removeMember(Person person) {
-    Objects.requireNonNull(person, "Person cannot be null");
+    Objects.requireNonNull(person, NULL_PERSON_MESSAGE);
     return members.remove(person);
   }
 
@@ -71,7 +74,7 @@ public class Group {
    * @throws NullPointerException if the person is null
    */
   public boolean hasMember(Person person) {
-    Objects.requireNonNull(person, "Person cannot be null");
+    Objects.requireNonNull(person, NULL_PERSON_MESSAGE);
     return members.contains(person);
   }
 

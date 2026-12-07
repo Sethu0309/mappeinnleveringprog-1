@@ -14,7 +14,7 @@ import java.util.Scanner;
 public class InputHandler {
 
   private final Scanner scanner;
-  private SelectionHandler selectionHandler;
+
 
   /**
    * Creates an input handler that reads from the console.
@@ -63,7 +63,7 @@ public class InputHandler {
 
         System.out.println("Enter a number between " + min + " and " + max);
 
-      } catch (NumberFormatException e) {
+      } catch (NumberFormatException _) {
         System.out.println("Please enter a valid number.");
       }
     }
@@ -81,7 +81,7 @@ public class InputHandler {
 
       try {
         return LocalDate.parse(scanner.nextLine().trim());
-      } catch (DateTimeParseException e) {
+      } catch (DateTimeParseException _) {
         System.out.println("Invalid date. Use YYYY-MM-DD.");
       }
     }

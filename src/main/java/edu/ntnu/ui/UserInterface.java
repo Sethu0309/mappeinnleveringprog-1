@@ -47,6 +47,8 @@ public class UserInterface {
         groupRegister);
   }
 
+  private static final String SELECT_OPTION = "Select option: ";
+
   /**
    * Displays the available options in the main menu.
    */
@@ -139,8 +141,7 @@ public class UserInterface {
     System.out.println("2. Register new person");
     System.out.println("0. Cancel");
 
-    int choice = inputHandler.readInt("Select option: ", 0, 2);
-
+    int choice = inputHandler.readInt(SELECT_OPTION, 0, 7);
     Person logger;
 
     if (choice == 0) {
@@ -209,8 +210,7 @@ public class UserInterface {
         0. Cancel
         """);
 
-    int choice = inputHandler.readInt("Select option: ", 0, 3);
-
+    int choice = inputHandler.readInt(SELECT_OPTION, 0, 7);
     switch (choice) {
       case 0 -> {
         return;
@@ -239,13 +239,12 @@ public class UserInterface {
         0. Back
         """);
 
-    int choice = inputHandler.readInt("Select option: ", 0, 2);
-
+    int choice = inputHandler.readInt(SELECT_OPTION, 0, 7);
     switch (choice) {
       case 1 -> registerPerson();
       case 2 -> displayPersons();
       default -> {
-        return;
+        // Return to the main menu.
       }
     }
   }
@@ -364,14 +363,14 @@ public class UserInterface {
         0. Back
         """);
 
-    int choice = inputHandler.readInt("Select option: ", 0, 4);
+    int choice = inputHandler.readInt(SELECT_OPTION, 0, 7);
     switch (choice) {
       case 1 -> createGroup();
       case 2 -> displayGroups();
       case 3 -> addGroupMember();
       case 4 -> removeGroupMember();
       case 0 -> {
-        return;
+        // Return to the main menu.
       }
       default -> throw new IllegalStateException("Unexpected choice.");
     }
@@ -398,8 +397,7 @@ public class UserInterface {
         0. Back
         """);
 
-    int choice = inputHandler.readInt("Select option: ", 0, 5);
-
+    int choice = inputHandler.readInt(SELECT_OPTION, 0, 7);
     switch (choice) {
       case 1 -> shareWithPerson(activity);
       case 2 -> shareWithGroup(activity);
@@ -407,7 +405,7 @@ public class UserInterface {
       case 4 -> removePersonSharing(activity);
       case 5 -> removeGroupSharing(activity);
       case 0 -> {
-        return;
+        // Return to the main menu.
       }
       default -> throw new IllegalStateException("Unexpected choice.");
     }
@@ -522,7 +520,7 @@ public class UserInterface {
         0. Back
         """);
 
-    int choice = inputHandler.readInt("Select option: ", 0, 7);
+    int choice = inputHandler.readInt(SELECT_OPTION, 0, 7);
 
     switch (choice) {
       case 1 -> searchByDate();
@@ -535,7 +533,7 @@ public class UserInterface {
       case 7 -> displayActivities(
           activityRegister.findSharedActivities());
       case 0 -> {
-        return;
+        // Return to the main menu.
       }
       default -> throw new IllegalStateException("Unexpected choice.");
     }
