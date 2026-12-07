@@ -1,3 +1,6 @@
+edu\ntnu\model\Group.class
+edu\ntnu\register\GroupRegister.class
+edu\ntnu\ui\InputHandler.class
+edu\ntnu\register\ActivityRegister.class
 edu\ntnu\model\Person.class
 edu\ntnu\register\PersonRegister.class
-edu\ntnu\register\ActivityRegister.class

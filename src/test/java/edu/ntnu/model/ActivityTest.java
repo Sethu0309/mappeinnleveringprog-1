@@ -238,4 +238,58 @@ class ActivityTest {
         assertEquals(1, activity.getSharedGroups().size());
         assertFalse(activity.isPrivate());
     }
+    @Test
+    void testRemoveSharedPerson() {
+        Person person = new Person("Jonas");
+        activity.shareWithPerson(person);
+
+        assertTrue(activity.removeSharedPerson(person));
+        assertFalse(activity.isSharedWith(person));
+        assertTrue(activity.isPrivate());
+    }
+    @Test
+    void testRemoveSharedGroup() {
+        Person person = new Person("Jonas");
+        Group group = new Group("Swimming Club");
+        group.addMember(person);
+
+        activity.shareWithGroup(group);
+
+        assertTrue(activity.removeSharedGroup(group));
+        assertFalse(activity.isSharedWith(person));
+        assertTrue(activity.isPrivate());
+    }
+    @Test
+    void testRemoveNonexistentSharing() {
+        Person person = new Person("Jonas");
+        Group group = new Group("Swimming Club");
+
+        assertFalse(activity.removeSharedPerson(person));
+        assertFalse(activity.removeSharedGroup(group));
+        assertTrue(activity.isPrivate());
+    }@Test
+    void testRemoveNullSharing() {
+        assertThrows(NullPointerException.class,
+                () -> activity.removeSharedPerson(null));
+
+        assertThrows(NullPointerException.class,
+                () -> activity.removeSharedGroup(null));
+    }@Test
+    void testRemoveDirectSharingWithRemainingGroupAccess() {
+        Person person = new Person("Jonas");
+        Group group = new Group("Swimming Club");
+
+        group.addMember(person);
+
+        activity.shareWithPerson(person);
+        activity.shareWithGroup(group);
+
+        assertTrue(activity.removeSharedPerson(person));
+        assertTrue(activity.isSharedWith(person));
+        assertFalse(activity.isPrivate());
+
+        assertTrue(activity.removeSharedGroup(group));
+        assertFalse(activity.isSharedWith(person));
+        assertTrue(activity.isPrivate());
+    }
 }

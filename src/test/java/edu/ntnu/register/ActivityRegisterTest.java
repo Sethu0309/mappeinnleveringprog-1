@@ -316,5 +316,54 @@ class ActivityRegisterTest {
 
         assertTrue(register.getActivityCountPerPerson().isEmpty());
     }
+    @Test
+    void testFindPrivateActivities() {
+        activity2.shareWithPerson(new Person("Test Person"));
+
+        register.addActivity(activity3);
+        register.addActivity(activity2);
+        register.addActivity(activity1);
+
+        List<Activity> result =
+                register.findPrivateActivities();
+
+        assertEquals(List.of(activity1, activity3), result);
+    }
+    @Test
+    void testFindSharedActivities() {
+        activity1.shareWithPerson(new Person("Test Person"));
+        activity2.shareWithGroup(new Group("Swimming Club"));
+
+        register.addActivity(activity1);
+        register.addActivity(activity3);
+        register.addActivity(activity2);
+
+        List<Activity> result =
+                register.findSharedActivities();
+
+        assertEquals(List.of(activity2, activity1), result);
+    }
+    @Test
+    void testVisibilityFilteringEmptyRegister() {
+        assertTrue(register.findPrivateActivities().isEmpty());
+        assertTrue(register.findSharedActivities().isEmpty());
+    }
+    @Test
+    void testVisibilityFilteringAfterSharingRemoval() {
+        Person person = new Person("Test Person");
+
+        register.addActivity(activity1);
+        activity1.shareWithPerson(person);
+
+        assertTrue(register.findPrivateActivities().isEmpty());
+        assertEquals(List.of(activity1),
+                register.findSharedActivities());
+
+        activity1.removeSharedPerson(person);
+
+        assertEquals(List.of(activity1),
+                register.findPrivateActivities());
+        assertTrue(register.findSharedActivities().isEmpty());
+    }
 
 }
