@@ -536,22 +536,61 @@ public class UserInterface {
         }
 
         System.out.println("""
-                1. Share with person
-                2. Share with group
-                3. Display sharing information
-                0. Back
-                """);
+        1. Share with person
+        2. Share with group
+        3. Display sharing information
+        4. Remove sharing with person
+        5. Remove sharing with group
+        0. Back
+        """);
 
-        int choice = inputHandler.readInt("Select option: ", 0, 3);
+        int choice = inputHandler.readInt("Select option: ", 0, 5);
 
         switch (choice) {
             case 1 -> shareWithPerson(activity);
             case 2 -> shareWithGroup(activity);
             case 3 -> printActivity(activity);
+            case 4 -> removePersonSharing(activity);
+            case 5 -> removeGroupSharing(activity);
             case 0 -> {
                 return;
             }
             default -> throw new IllegalStateException("Unexpected choice.");
+        }
+    }
+    /**
+     * Removes direct sharing with a selected person.
+     *
+     * @param activity the activity to modify
+     */
+    private void removePersonSharing(Activity activity){
+        Person person = selectPerson();
+
+        if (person == null) {
+            return;
+        }
+        if (activity.removeSharedPerson(person)) {
+            System.out.println("Direct sharing successfully removed.");
+        } else {
+            System.out.println("Activity is not directly shared with this person.");
+        }
+    }
+    /**
+     * Removes sharing with a selected group.
+     *
+     * @param activity the activity to modify
+     */
+    private void removeGroupSharing(Activity activity) {
+        Group group = selectGroup();
+
+        if (group == null) {
+            return;
+        }
+
+        if (activity.removeSharedGroup(group)) {
+            System.out.println("Group sharing successfully removed.");
+        } else {
+            System.out.println("Activity is not shared with this group.");
         }
     }
 
@@ -622,10 +661,12 @@ public class UserInterface {
                 3. Search by logger
                 4. Search by keyword
                 5. Search activities shared with person
+                6. Display private activities
+                7. Display shared activities
                 0. Back
                 """);
 
-        int choice = inputHandler.readInt("Select option: ", 0, 5);
+        int choice = inputHandler.readInt("Select option: ", 0, 7);
 
         switch (choice) {
             case 1 -> searchByDate();
@@ -633,6 +674,10 @@ public class UserInterface {
             case 3 -> searchByLogger();
             case 4 -> searchByKeyword();
             case 5 -> searchSharedActivities();
+            case 6 -> displayActivities(
+                    activityRegister.findPrivateActivities());
+            case 7 -> displayActivities(
+                    activityRegister.findSharedActivities());
             case 0 -> {
                 return;
             }

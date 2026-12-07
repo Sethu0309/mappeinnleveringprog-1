@@ -184,5 +184,28 @@ public class Activity {
         return new HashSet<>(sharedGroups);
     }
 
+    /**
+     * Removes direct sharing with a person.
+     *
+     * @param person the person to remove
+     * @return true if direct sharing was removed
+     */
+    public boolean removeSharedPerson(Person person) {
+        Objects.requireNonNull(person, "Person cannot be null.");
+        return sharedPersons.remove(person);
+    }
+
+    /**
+     * Removes sharing with a group.
+     *
+     * @param group the group to remove
+     * @return true if group sharing was removed
+     * @throws NullPointerException if the group is null
+     */
+    public boolean removeSharedGroup(Group group) {
+        Objects.requireNonNull(group, "Group cannot be null.");
+        return sharedGroups.remove(group);
+    }
+
 }
 

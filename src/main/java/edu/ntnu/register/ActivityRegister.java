@@ -186,12 +186,13 @@ public class ActivityRegister {
         }
         return matchingActivities;
     }
+
     /**
      * Calculates the number of activities registered by each logger.
      *
      * @return a map containing loggers and their activity counts
      */
-    public Map<Person, Integer> getActivityCountPerPerson(){
+    public Map<Person, Integer> getActivityCountPerPerson() {
         Map<Person, Integer> activityCounts = new HashMap<>();
         for (Activity activity : activities) {
             Person logger = activity.getLogger();
@@ -202,4 +203,37 @@ public class ActivityRegister {
         return activityCounts;
     }
 
+    /**
+     * Returns all private activities in chronological order.
+     *
+     * @return a list of private activities
+     */
+    public List<Activity> findPrivateActivities() {
+        List<Activity> result = new ArrayList<>();
+
+        for (Activity activity : getAllActivities()) {
+            if (activity.isPrivate()) {
+                result.add(activity);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Returns all shared activities in chronological order.
+     *
+     * @return a list of shared activities
+     */
+    public List<Activity> findSharedActivities() {
+        List<Activity> result = new ArrayList<>();
+
+        for (Activity activity : getAllActivities()) {
+            if (!activity.isPrivate()) {
+                result.add(activity);
+            }
+        }
+
+        return result;
+    }
 }
