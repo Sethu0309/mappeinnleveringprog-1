@@ -140,6 +140,8 @@ public class UserInterface {
                 case 1 -> registerActivity();
                 case 2 -> displayAllActivities();
                 case 4 -> removeActivity();
+                case 5 -> managePersons();
+                case 6 -> manageGroups();
                 case 9 -> editActivity();
                 default -> System.out.println("Not implemented yet.");
             }
@@ -363,7 +365,150 @@ public class UserInterface {
 
         System.out.println("Activity successfully updated.");
     }
+    /**
+     * Displays the person management menu.
+     */
+    private void managePersons() {
+        System.out.println("""
+            1. Register person
+            2. Display all persons
+            0. Back
+            """);
 
+        int choice = inputHandler.readInt("Select option: ", 0, 2);
+
+        switch (choice) {
+            case 1 -> registerPerson();
+            case 2 -> displayPersons();
+            default -> {
+                return;
+            }
+        }
+    }
+    /**
+     * Registers a new person if the name is not already registered.
+     */
+    private void registerPerson() {
+        String name = inputHandler.readString("Enter name: ");
+
+        if (personRegister.findPersonByName(name) != null) {
+            System.out.println("Person already registered.");
+            return;
+        }
+
+        Person person = new Person(name);
+        personRegister.addPerson(person);
+        System.out.println("Person successfully registered.");
+    }
+
+    /**
+     * Displays all registered persons.
+     */
+    private void displayPersons(){
+        for (Person person : personRegister.getAllPersons()) {
+            System.out.println(person.getName());
+        }
+    }
+
+    /**
+     * Creates a new group if its name is not already registered.
+     */
+    private void createGroup(){
+        String name = inputHandler.readString("Enter group name: ");
+        if (groupRegister.findGroupByName(name) != null) {
+            System.out.println("Group already registered.");
+            return;
+        }
+
+        Group group = new Group(name);
+        groupRegister.addGroup(group);
+        System.out.println("Group successfully created.");
+    }
+    /**
+     * Displays all registered groups and their members.
+     */
+    private void displayGroups(){
+        for (Group group : groupRegister.getAllGroups()) {
+            System.out.println("Group: " + group.getName());
+            System.out.println("Members: " + group.getMemberCount());
+
+            for (Person person : group.getMembers()) {
+                System.out.println("- " + person.getName());
+            }
+
+            System.out.println("-------------------------------");
+        }
+    }
+    /**
+     * Adds a selected person to a selected group.
+     */
+    private void addGroupMember() {
+        Group group = selectGroup();
+
+        if (group == null) {
+            return;
+        }
+
+        Person person = selectPerson();
+
+        if (person == null) {
+            return;
+        }
+
+        if (group.addMember(person)) {
+            System.out.println("Member successfully added.");
+        } else {
+            System.out.println("Person is already a member.");
+        }
+    }
+    /**
+     * Removes a selected person from a selected group.
+     */
+    private void removeGroupMember(){
+        Group group = selectGroup();
+
+        if (group == null) {
+            return;
+        }
+
+        Person person = selectPerson();
+
+        if (person == null) {
+            return;
+        }
+        if (group.removeMember(person)) {
+            System.out.println("Member successfully removed.");
+        } else {
+            System.out.println("Person is not a member of this group.");
+        }
+
+    }
+    /**
+     * Displays the group management menu.
+     */
+    private void manageGroups() {
+        System.out.println("""
+            1. Create group
+            2. Display all groups
+            3. Add group member
+            4. Remove group member
+            0. Back
+            """);
+
+        int choice = inputHandler.readInt("Select option: ", 0, 4);
+        switch (choice) {
+            case 1 -> createGroup();
+            case 2 -> displayGroups();
+            case 3 -> addGroupMember();
+            case 4 -> removeGroupMember();
+            case 0 -> {
+                return;
+            }
+            default -> throw new IllegalStateException("Unexpected choice.");
+        }
+
+
+    }
 
 
 }
