@@ -34,7 +34,7 @@ public class UserInterface {
         groupRegister = new GroupRegister();
         inputHandler = new InputHandler();
 
-        initializeSampleData();
+        SampleData.initialize(activityRegister, personRegister, groupRegister);
     }
 
     /**
@@ -157,17 +157,9 @@ public class UserInterface {
 
     /**
      * Displays all registered activities in chronological order.
-     * Displays a message if the register is empty.
      */
     private void displayAllActivities() {
-        if (activityRegister.getActivityCount() == 0) {
-            System.out.println("No activities registered.");
-            return;
-        }
-
-        for (Activity activity : activityRegister.getAllActivities()) {
-            printActivity(activity);
-        }
+        displayActivities(activityRegister.getAllActivities());
     }
 
     /**
