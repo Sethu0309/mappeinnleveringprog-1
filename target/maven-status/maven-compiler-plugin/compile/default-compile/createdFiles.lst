@@ -1,0 +1,3 @@
+edu\ntnu\model\Person.class
+edu\ntnu\register\PersonRegister.class
+edu\ntnu\register\ActivityRegister.class

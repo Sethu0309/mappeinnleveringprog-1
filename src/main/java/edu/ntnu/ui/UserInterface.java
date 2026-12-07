@@ -137,7 +137,10 @@ public class UserInterface {
 
             switch (choice) {
                 case 0 -> running = false;
+                case 1 -> registerActivity();
                 case 2 -> displayAllActivities();
+                case 4 -> removeActivity();
+                case 9 -> editActivity();
                 default -> System.out.println("Not implemented yet.");
             }
         }
@@ -263,5 +266,104 @@ public class UserInterface {
 
         return activities.get(choice - 1);
     }
+
+    /**
+     * Registers an activity using an existing or newly registered person.
+     */
+    private void registerActivity() {
+        System.out.println("1. Select existing person");
+        System.out.println("2. Register new person");
+        System.out.println("0. Cancel");
+
+        int choice = inputHandler.readInt("Select option: ", 0, 2);
+
+        Person logger;
+
+        if (choice == 0) {
+            return;
+        } else if (choice == 1) {
+            logger = selectPerson();
+        } else {
+            String name = inputHandler.readString("Enter name: ");
+            logger = personRegister.findPersonByName(name);
+
+            if (logger == null) {
+                logger = new Person(name);
+                personRegister.addPerson(logger);
+            }
+        }
+
+        if (logger == null) {
+            return;
+        }
+        String title = inputHandler.readString("Enter title: ");
+        String description = inputHandler.readString("Enter description: ");
+
+        Activity activity = new Activity(
+                logger, LocalDateTime.now(), title, description);
+
+        activityRegister.addActivity(activity);
+        System.out.println("Activity successfully registered.");
+
+    }
+    /**
+     * Removes a selected activity after user confirmation.
+     */
+    private void removeActivity() {
+        Activity activity = selectActivity();
+
+        if (activity == null) {
+            return;
+        }
+
+        boolean confirmed = inputHandler.readYesNo(
+                "Are you sure you want to remove this activity? (y/n): ");
+
+        if (confirmed) {
+            activityRegister.removeActivity(activity);
+            System.out.println("Activity successfully removed.");
+        } else {
+            System.out.println("Removel cancelled.");
+        }
+    }
+
+    /**
+     * Allows the user to modify a registered activity.
+     */
+    private void editActivity() {
+        Activity activity = selectActivity();
+
+        if (activity == null) {
+            return;
+        }
+
+        System.out.println("""
+            1. Change title
+            2. Change description
+            3. Change both
+            0. Cancel
+            """);
+
+        int choice = inputHandler.readInt("Select option: ", 0, 3);
+
+        switch (choice) {
+            case 0 -> {
+                return;
+            }
+            case 1 -> activity.setTitle(
+                    inputHandler.readString("Enter new title: "));
+            case 2 -> activity.setDescription(
+                    inputHandler.readString("Enter new description: "));
+            case 3 -> {
+                activity.setTitle(inputHandler.readString("Enter new title: "));
+                activity.setDescription(inputHandler.readString("Enter new description: "));
+            }
+            default -> throw new IllegalStateException("Unexpected choice.");
+        }
+
+        System.out.println("Activity successfully updated.");
+    }
+
+
 
 }
