@@ -24,6 +24,7 @@ public class UserInterface {
     private PersonRegister personRegister;
     private GroupRegister groupRegister;
     private InputHandler inputHandler;
+    private SelectionHandler selectionHandler;
 
     /**
      * Initializes application resources.
@@ -34,73 +35,16 @@ public class UserInterface {
         groupRegister = new GroupRegister();
         inputHandler = new InputHandler();
 
-        SampleData.initialize(activityRegister, personRegister, groupRegister);
-    }
+        selectionHandler = new SelectionHandler(
+                activityRegister,
+                personRegister,
+                groupRegister,
+                inputHandler);
 
-    /**
-     * shows the registers with sample persons, groups and activities
-     * for demonstration and testing purposes.
-     */
-    private void initializeSampleData() {
-        Person sethu = new Person("Sethu");
-        Person jonas = new Person("Jonas");
-        Person per = new Person("Per");
-        Person astrid = new Person("Astrid");
-
-        Group swimmingClub = new Group("Swimming Club");
-        Group fitnessClub = new Group("Fitness Club");
-
-        personRegister.addPerson(sethu);
-        personRegister.addPerson(jonas);
-        personRegister.addPerson(per);
-        personRegister.addPerson(astrid);
-
-        swimmingClub.addMember(sethu);
-        swimmingClub.addMember(jonas);
-
-        fitnessClub.addMember(per);
-        fitnessClub.addMember(astrid);
-        fitnessClub.addMember(sethu);
-
-        groupRegister.addGroup(swimmingClub);
-        groupRegister.addGroup(fitnessClub);
-
-        Activity activity1 = new Activity(
-                sethu,
-                LocalDateTime.now(),
-                "Swimming",
-                "2000m freestyle"
-        );
-
-        Activity activity2 = new Activity(
-                jonas,
-                LocalDateTime.now().minusDays(2),
-                "Running",
-                "200m run outdoor"
-        );
-
-        Activity activity3 = new Activity(
-                per,
-                LocalDateTime.now().minusDays(1),
-                "Lifting",
-                "Chest and triceps workout"
-        );
-
-        Activity activity4 = new Activity(
-                astrid,
-                LocalDateTime.now(),
-                "Treadmill",
-                "10km incline walk"
-        );
-
-        activityRegister.addActivity(activity1);
-        activityRegister.addActivity(activity2);
-        activityRegister.addActivity(activity3);
-        activityRegister.addActivity(activity4);
-
-        activity1.shareWithPerson(jonas);
-        activity2.shareWithGroup(fitnessClub);
-        activity3.shareWithGroup(swimmingClub);
+        SampleData.initialize(
+                activityRegister,
+                personRegister,
+                groupRegister);
     }
 
     /**
@@ -186,89 +130,6 @@ public class UserInterface {
 
         System.out.println("-------------------------------");
     }
-
-    /**
-     * Allows the user to select a registered person.
-     *
-     * @return the selected person, or null if cancelled or unavailable
-     */
-    private Person selectPerson() {
-        List<Person> persons = personRegister.getAllPersons();
-        if (persons.isEmpty()) {
-            System.out.println("No registered persons.");
-            return null;
-        }
-        for (int i = 0; i < persons.size(); i++) {
-            System.out.println((i + 1) + ". " + persons.get(i).getName());
-        }
-        System.out.println("0. Cancel");
-
-        int choice = inputHandler.readInt(
-                "Select person: ", 0, persons.size());
-        if (choice == 0) {
-            return null;
-        }
-        return persons.get(choice - 1);
-    }
-
-    /**
-     * Allows the user to select a registered group.
-     *
-     * @return the selected group, or null if cancelled or unavailable
-     */
-    private Group selectGroup() {
-        List<Group> groups = groupRegister.getAllGroups();
-
-        if (groups.isEmpty()) {
-            System.out.println("No registered groups.");
-            return null;
-        }
-        for (int i = 0; i < groups.size(); i++) {
-            System.out.println((i + 1) + ". " + groups.get(i).getName());
-        }
-        System.out.println("0. Cancel");
-
-        int choice = inputHandler.readInt(
-                "Select group: ", 0, groups.size());
-
-        if (choice == 0) {
-            return null;
-        }
-
-        return groups.get(choice - 1);
-    }
-
-    /**
-     * Allows the user to select a registered activity.
-     *
-     * @return the selected activity, or null if cancelled or unavailable
-     */
-    private Activity selectActivity() {
-        List<Activity> activities = activityRegister.getAllActivities();
-        if (activities.isEmpty()) {
-            System.out.println("No registered activities.");
-            return null;
-        }
-        for (int i = 0; i < activities.size(); i++) {
-            Activity activity = activities.get(i);
-
-            System.out.println((i + 1) + ". "
-                    + activity.getTitle() + " - "
-                    + activity.getLogger().getName() + " - "
-                    + activity.getRegistrationTime());
-        }
-        System.out.println("0. Cancel");
-
-        int choice = inputHandler.readInt(
-                "Select activity: ", 0, activities.size());
-
-        if (choice == 0) {
-            return null;
-        }
-
-        return activities.get(choice - 1);
-    }
-
     /**
      * Registers an activity using an existing or newly registered person.
      */
@@ -284,7 +145,7 @@ public class UserInterface {
         if (choice == 0) {
             return;
         } else if (choice == 1) {
-            logger = selectPerson();
+            logger = selectionHandler.selectPerson();
         } else {
             String name = inputHandler.readString("Enter name: ");
             logger = personRegister.findPersonByName(name);
@@ -313,7 +174,7 @@ public class UserInterface {
      * Removes a selected activity after user confirmation.
      */
     private void removeActivity() {
-        Activity activity = selectActivity();
+        Activity activity = selectionHandler.selectActivity();
 
         if (activity == null) {
             return;
@@ -334,7 +195,7 @@ public class UserInterface {
      * Allows the user to modify a registered activity.
      */
     private void editActivity() {
-        Activity activity = selectActivity();
+        Activity activity = selectionHandler.selectActivity();
 
         if (activity == null) {
             return;
@@ -448,13 +309,13 @@ public class UserInterface {
      * Adds a selected person to a selected group.
      */
     private void addGroupMember() {
-        Group group = selectGroup();
+        Group group = selectionHandler.selectGroup();
 
         if (group == null) {
             return;
         }
 
-        Person person = selectPerson();
+        Person person = selectionHandler.selectPerson();
 
         if (person == null) {
             return;
@@ -471,13 +332,13 @@ public class UserInterface {
      * Removes a selected person from a selected group.
      */
     private void removeGroupMember() {
-        Group group = selectGroup();
+        Group group = selectionHandler.selectGroup();
 
         if (group == null) {
             return;
         }
 
-        Person person = selectPerson();
+        Person person = selectionHandler.selectPerson();
 
         if (person == null) {
             return;
@@ -521,7 +382,7 @@ public class UserInterface {
      * Allows the user to manage activity sharing.
      */
     private void manageSharing() {
-        Activity activity = selectActivity();
+        Activity activity = selectionHandler.selectActivity();
 
         if (activity == null) {
             return;
@@ -556,7 +417,7 @@ public class UserInterface {
      * @param activity the activity to modify
      */
     private void removePersonSharing(Activity activity){
-        Person person = selectPerson();
+        Person person = selectionHandler.selectPerson();
 
         if (person == null) {
             return;
@@ -573,7 +434,7 @@ public class UserInterface {
      * @param activity the activity to modify
      */
     private void removeGroupSharing(Activity activity) {
-        Group group = selectGroup();
+        Group group = selectionHandler.selectGroup();
 
         if (group == null) {
             return;
@@ -592,7 +453,7 @@ public class UserInterface {
      * @param activity the activity to share
      */
     private void shareWithPerson(Activity activity) {
-        Person person = selectPerson();
+        Person person = selectionHandler.selectPerson();
 
         if (person == null) {
             return;
@@ -614,7 +475,7 @@ public class UserInterface {
      * @param activity the activity to share
      */
     private void shareWithGroup(Activity activity) {
-        Group group = selectGroup();
+        Group group = selectionHandler.selectGroup();
         if (group == null) {
             return;
         }
@@ -699,7 +560,7 @@ public class UserInterface {
     private void searchByLogger()
 
     {
-        Person person = selectPerson();
+        Person person = selectionHandler.selectPerson();
 
         if (person == null) {
             return;
@@ -719,7 +580,7 @@ public class UserInterface {
     private void searchSharedActivities ()
 
     {
-        Person person = selectPerson();
+        Person person = selectionHandler.selectPerson();
 
         if (person == null) {
             return;

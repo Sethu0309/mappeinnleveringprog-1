@@ -13,6 +13,7 @@ import java.util.Scanner;
 public class InputHandler {
 
     private final Scanner scanner;
+    private SelectionHandler selectionHandler;
     /**
      * Creates an input handler that reads from the console.
      */
@@ -101,6 +102,7 @@ public class InputHandler {
 
             System.out.println("Please enter y or n.");
         }
+
     }
 
 
